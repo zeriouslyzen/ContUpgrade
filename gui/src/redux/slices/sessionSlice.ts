@@ -82,12 +82,9 @@ export function handleToolCallsInMessage(
     (message.role === "assistant" || message.role === "thinking") &&
     message.toolCalls?.length
   ) {
-    // Filter out duplicate edit/search-replace tool calls - only keep the first one
-    const filteredToolCalls = filterMultipleEditToolCalls(message.toolCalls);
-
-    // Initialize tool call states for each filtered tool call in the message
+    // Initialize tool call states for each tool call in the message
     // Each tool call gets its own state to track generation/execution progress
-    lastItem.toolCallStates = filteredToolCalls.map((toolCallDelta) =>
+    lastItem.toolCallStates = message.toolCalls.map((toolCallDelta) =>
       addToolCallDeltaToState(toolCallDelta, undefined),
     );
 
@@ -176,11 +173,8 @@ export function handleStreamingToolCallUpdates(
     const existingToolCallStates = lastItem.toolCallStates || [];
     const updatedToolCallStates: ToolCallState[] = [...existingToolCallStates];
 
-    // Filter out duplicate edit/search-replace tool calls - only keep the first one
-    const filteredToolCalls = filterMultipleEditToolCalls(message.toolCalls);
-
-    // Process each filtered tool call delta, matching by ID to update the correct state
-    filteredToolCalls.forEach((toolCallDelta) => {
+    // Process each tool call delta, matching by ID to update the correct state
+    message.toolCalls.forEach((toolCallDelta) => {
       applyToolCallDelta(toolCallDelta, updatedToolCallStates);
     });
 
@@ -223,6 +217,11 @@ type SessionState = {
   contextPercentage?: number;
   inlineErrorMessage?: InlineErrorMessageType;
   compactionLoading: Record<number, boolean>; // Track compaction loading by message index
+  // Advanced Cursor-like Modes
+  autoMode: boolean;
+  maxMode: boolean;
+  useMultipleModels: boolean;
+  selectedMultiModels: string[]; // List of model titles selected for multi-model mode
 };
 
 export const INITIAL_SESSION_STATE: SessionState = {
@@ -243,6 +242,10 @@ export const INITIAL_SESSION_STATE: SessionState = {
   lastSessionId: undefined,
   newestToolbarPreviewForInput: {},
   compactionLoading: {},
+  autoMode: false,
+  maxMode: false,
+  useMultipleModels: false,
+  selectedMultiModels: [],
 };
 
 export const sessionSlice = createSlice({
@@ -993,6 +996,21 @@ export const sessionSlice = createSlice({
     setContextPercentage: (state, action: PayloadAction<number>) => {
       state.contextPercentage = action.payload;
     },
+    // Advanced Mode Reducers
+    setAutoMode: (state, action: PayloadAction<boolean>) => {
+      state.autoMode = action.payload;
+      // Auto mode implies agent mode
+      if (action.payload) state.mode = "agent";
+    },
+    setMaxMode: (state, action: PayloadAction<boolean>) => {
+      state.maxMode = action.payload;
+    },
+    setUseMultipleModels: (state, action: PayloadAction<boolean>) => {
+      state.useMultipleModels = action.payload;
+    },
+    setSelectedMultiModels: (state, action: PayloadAction<string[]>) => {
+      state.selectedMultiModels = action.payload;
+    },
   },
   selectors: {
     selectIsGatheringContext: (state) => {
@@ -1082,6 +1100,10 @@ export const {
   setIsPruned,
   setContextPercentage,
   setCompactionLoading,
+  setAutoMode,
+  setMaxMode,
+  setUseMultipleModels,
+  setSelectedMultiModels,
 } = sessionSlice.actions;
 
 export const { selectIsGatheringContext } = sessionSlice.selectors;

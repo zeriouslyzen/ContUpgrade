@@ -130,6 +130,11 @@ export function constructMessages(
       // Add a tool message for each tool call
       if (item.toolCallStates?.length) {
         // If the assistant message has tool calls, we need to insert tool messages
+        // We also want to update the appliedRuleIndex to point to this message
+        // so that applied rules are attached to the assistant message that generated the tool calls
+        // This is necessary for agent loops where there are multiple tool calls in a row
+        appliedRuleIndex = index;
+
         for (const toolCallState of item.toolCallStates) {
           const { output, status, toolCall } = toolCallState;
           let content: string = NO_TOOL_CALL_OUTPUT_MESSAGE;

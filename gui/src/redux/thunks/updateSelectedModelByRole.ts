@@ -49,6 +49,24 @@ export const updateSelectedModelByRole = createAsyncThunk<
       }),
     );
 
+    // Sync Mode to Model Title (Auto-Mode Switching)
+    // If user selects "AGENT", "PLAN", "ASK", switch mode automatically
+    if (role === "chat") {
+      const title = model.title.toUpperCase();
+      const { setMode } = await import("../slices/sessionSlice");
+
+      if (title.includes("AGENT")) {
+        dispatch(setMode("agent"));
+      } else if (title.includes("PLAN")) {
+        dispatch(setMode("plan"));
+      } else if (title.includes("ASK") || title.includes("DOCS")) {
+        dispatch(setMode("ask"));
+      } else {
+        // Default models fallback to 'chat' unless they explicitly want a mode
+        dispatch(setMode("chat"));
+      }
+    }
+
     extra.ideMessenger.post("config/updateSelectedModel", {
       role,
       profileId: selectedProfile.id,

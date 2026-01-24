@@ -13,6 +13,7 @@ export async function preprocessToolCalls(
   dispatch: AppThunkDispatch,
   ideMessenger: IIdeMessenger,
   generatedToolCalls: ToolCallState[],
+  modelName: string,
 ): Promise<void> {
   // Tool call pre-processing
   await Promise.all(
@@ -34,7 +35,7 @@ export async function preprocessToolCalls(
       }
       if (errorReason) {
         posthog.capture("tool_call_outcome", {
-          // model: , TODO
+          model: modelName,
           succeeded: false,
           toolName: tcState.toolCall.function.name,
           errorReason,

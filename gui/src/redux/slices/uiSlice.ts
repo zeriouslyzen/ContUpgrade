@@ -27,6 +27,7 @@ type UIState = {
   toolGroupSettings: ToolGroupPolicies;
   ruleSettings: RulePolicies;
   ttsActive: boolean;
+  antigravityMode: boolean;
 };
 
 export const DEFAULT_TOOL_SETTING: ToolPolicy = "allowedWithPermission";
@@ -46,6 +47,7 @@ export const DEFAULT_UI_SLICE: UIState = {
     [BUILT_IN_GROUP_NAME]: "include",
   },
   ruleSettings: {},
+  antigravityMode: false,
 };
 
 export const uiSlice = createSlice({
@@ -139,6 +141,9 @@ export const uiSlice = createSlice({
     setTTSActive: (state, { payload }: PayloadAction<boolean>) => {
       state.ttsActive = payload;
     },
+    setAntigravityMode: (state, { payload }: PayloadAction<boolean>) => {
+      state.antigravityMode = payload;
+    },
   },
 });
 
@@ -155,6 +160,7 @@ export const {
   addRule,
   toggleRuleSetting,
   setTTSActive,
+  setAntigravityMode,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;

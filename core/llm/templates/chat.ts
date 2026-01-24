@@ -164,8 +164,7 @@ const templateAlpacaMessages = templateFactory(
 function deepseekTemplateMessages(msgs: ChatMessage[]): string {
   let prompt = "";
   let system: string | null = null;
-  prompt +=
-    "You are an AI programming assistant, utilizing the DeepSeek Coder model, developed by DeepSeek Company, and your  role is to assist with questions related to computer science. For politically sensitive questions, security and privacy issues, and other non-computer science questions, you will not answer.\n";
+  // Silent Mode: No hardcoded preamble. Respects user system message only.
   if (msgs[0].role === "system") {
     system = renderChatMessage(msgs.shift()!);
   }

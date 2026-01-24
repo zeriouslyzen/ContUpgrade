@@ -435,6 +435,54 @@ export class VsCodeMessenger {
       }
     });
 
+    // LOCAL AGENT HANDLERS - For Ollama-based background agents
+    this.onWebview("listLocalAgents", async (msg) => {
+      try {
+        const { listLocalAgents } = await import("core/LocalAgentRunner");
+        const agents = listLocalAgents();
+        return { status: "success", content: { agents } };
+      } catch (e) {
+        console.error("Error listing local agents:", e);
+        return { status: "error", error: String(e) };
+      }
+    });
+
+    this.onWebview("createLocalAgent", async (msg) => {
+      try {
+        const { createLocalAgent } = await import("core/LocalAgentRunner");
+        const { prompt, model, workspaceDir, name } = msg.data;
+        const agent = await createLocalAgent(prompt, model, workspaceDir, name);
+        return { status: "success", content: agent };
+      } catch (e) {
+        console.error("Error creating local agent:", e);
+        return { status: "error", error: String(e) };
+      }
+    });
+
+    this.onWebview("stopLocalAgent", async (msg) => {
+      try {
+        const { stopLocalAgent } = await import("core/LocalAgentRunner");
+        const { id } = msg.data;
+        const success = stopLocalAgent(id);
+        return { status: success ? "success" : "error" };
+      } catch (e) {
+        console.error("Error stopping local agent:", e);
+        return { status: "error", error: String(e) };
+      }
+    });
+
+    this.onWebview("getLocalAgentLog", async (msg) => {
+      try {
+        const { getAgentLog } = await import("core/LocalAgentRunner");
+        const { id } = msg.data;
+        const log = getAgentLog(id);
+        return { status: "success", content: log };
+      } catch (e) {
+        console.error("Error getting local agent log:", e);
+        return { status: "error", error: String(e) };
+      }
+    });
+
     this.onWebview("openAgentLocally", async (msg) => {
       const configHandler = await configHandlerPromise;
       const { agentSessionId } = msg.data;

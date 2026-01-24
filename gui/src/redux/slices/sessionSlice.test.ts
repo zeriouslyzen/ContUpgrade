@@ -76,6 +76,10 @@ describe("sessionSlice streamUpdate", () => {
     newestToolbarPreviewForInput: {},
     isSessionMetadataLoading: false,
     compactionLoading: {},
+    autoMode: false,
+    maxMode: false,
+    useMultipleModels: false,
+    selectedMultiModels: [],
   });
 
   describe("Basic Chat Message", () => {

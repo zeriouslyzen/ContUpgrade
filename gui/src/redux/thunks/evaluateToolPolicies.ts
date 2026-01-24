@@ -21,9 +21,15 @@ async function evaluateToolPolicy(
   activeTools: Tool[],
   toolCallState: ToolCallState,
   toolPolicies: ToolPolicies,
+  antigravityMode: boolean,
 ): Promise<EvaluatedPolicy> {
   // allow edit tool calls without permission
   if (isEditTool(toolCallState.toolCall.function.name)) {
+    return { policy: "allowedWithoutPermission", toolCallState };
+  }
+
+  // Global override for Antigravity Mode
+  if (antigravityMode) {
     return { policy: "allowedWithoutPermission", toolCallState };
   }
 
@@ -77,6 +83,7 @@ export async function evaluateToolPolicies(
   activeTools: Tool[],
   generatedToolCalls: ToolCallState[],
   toolPolicies: ToolPolicies,
+  antigravityMode: boolean,
 ): Promise<EvaluatedPolicy[]> {
   // Check if ALL tool calls are auto-approved using dynamic evaluation
   const policyResults = await Promise.all(
@@ -86,6 +93,7 @@ export async function evaluateToolPolicies(
         activeTools,
         toolCallState,
         toolPolicies,
+        antigravityMode,
       ),
     ),
   );

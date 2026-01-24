@@ -84,7 +84,34 @@ export type ToIdeFromWebviewProtocol = ToIdeFromWebviewOrCoreProtocol & {
     },
     void,
   ];
+  // Local agent handlers for Ollama-based background agents
+  listLocalAgents: [
+    {},
+    { status: string; content?: { agents: LocalAgent[] }; error?: string },
+  ];
+  createLocalAgent: [
+    { prompt: string; model: string; workspaceDir: string; name?: string },
+    { status: string; content?: LocalAgent; error?: string },
+  ];
+  stopLocalAgent: [{ id: string }, { status: string; error?: string }];
+  getLocalAgentLog: [
+    { id: string },
+    { status: string; content?: string | null; error?: string },
+  ];
 };
+
+// Local agent interface
+export interface LocalAgent {
+  id: string;
+  name: string;
+  status: "pending" | "running" | "completed" | "failed" | "stopped";
+  prompt: string;
+  model: string;
+  createdAt: string;
+  workspaceDir: string;
+  pid?: number;
+  logFile?: string;
+}
 
 export type ToWebviewFromIdeProtocol = ToWebviewFromIdeOrCoreProtocol & {
   setInactive: [undefined, void];

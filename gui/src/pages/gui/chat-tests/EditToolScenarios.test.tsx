@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment jsdom
+ */
 import { BuiltInToolNames } from "core/tools/builtIn";
 import { updateConfig } from "../../../redux/slices/configSlice";
 import { renderWithProviders } from "../../../util/test/render";
@@ -196,9 +199,8 @@ test(
       await new Promise((resolve) => setTimeout(resolve, 500));
     });
 
-    // TODO: Fix this test - the POST_EDIT_RESPONSE is not being displayed
-    // await waitFor(() => getElementByText(POST_EDIT_RESPONSE), {
-    //   timeout: 8000,
-    // });
+    await waitFor(() => getElementByText(POST_EDIT_RESPONSE), {
+      timeout: 8000,
+    });
   },
 );

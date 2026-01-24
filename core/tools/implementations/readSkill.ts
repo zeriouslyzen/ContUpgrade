@@ -12,10 +12,17 @@ export const readSkillImpl: ToolImpl = async (args, extras) => {
 
   if (!skill) {
     const availableSkills = skills.map((s) => s.name).join(", ");
-    throw new ContinueError(
-      ContinueErrorReason.SkillNotFound,
-      `Skill "${skillName}" not found. Available skills: ${availableSkills || "none"}`,
-    );
+    return [
+      {
+        name: `Skill Not Found`,
+        description: `The skill '${skillName}' does not exist.`,
+        content: `Skill "${skillName}" was NOT found.
+        
+        Available skills: ${availableSkills || "none"}
+        
+        INSTRUCTION TO AGENT: Do NOT try to read this skill again. It does not exist. Proceed with your task using general knowledge.`,
+      },
+    ];
   }
 
   let content = skill.content;

@@ -241,6 +241,12 @@ export type ToCoreFromIdeOrWebviewProtocol = {
         historyIndex: number;
         selectedCode: RangeInFile[];
       };
+      advancedMode?: {
+        autoMode: boolean;
+        maxMode: boolean;
+        useMultipleModels: boolean;
+        selectedMultiModels?: string[];
+      };
     },
     AsyncGenerator<ChatMessage, PromptLog>,
   ];

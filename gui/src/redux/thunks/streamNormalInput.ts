@@ -147,8 +147,8 @@ export const streamNormalInput = createAsyncThunk<
       systemToolsFramework,
     );
 
-    // TODO parallel tool calls will cause issues with this
-    // because there will be multiple tool messages, so which one should have applied rules?
+    // We use the index calculated by constructorMessages to attach the applied rules to the correct message
+    // even in the case of parallel tool calls or agent loops
     dispatch(
       setAppliedRulesAtIndex({
         index: appliedRuleIndex,
@@ -190,6 +190,12 @@ export const streamNormalInput = createAsyncThunk<
           messages: compiledChatMessages,
           legacySlashCommandData,
           messageOptions: { precompiled: true },
+          advancedMode: {
+            autoMode: state.session.autoMode,
+            maxMode: state.session.maxMode,
+            useMultipleModels: state.session.useMultipleModels,
+            selectedMultiModels: state.session.selectedMultiModels,
+          },
         },
         streamAborter.signal,
       );
@@ -302,7 +308,12 @@ export const streamNormalInput = createAsyncThunk<
       return;
     }
     const generatedCalls2 = selectPendingToolCalls(state2);
-    await preprocessToolCalls(dispatch, extra.ideMessenger, generatedCalls2);
+    await preprocessToolCalls(
+      dispatch,
+      extra.ideMessenger,
+      generatedCalls2,
+      selectedChatModel.model,
+    );
 
     // 3. Security check: evaluate updated policies based on args
     const state3 = getState();
@@ -317,6 +328,7 @@ export const streamNormalInput = createAsyncThunk<
       activeTools,
       generatedCalls3,
       toolPolicies,
+      state3.ui.antigravityMode,
     );
     const autoApprovedPolicies = policies.filter(
       ({ policy }) => policy === "allowedWithoutPermission",

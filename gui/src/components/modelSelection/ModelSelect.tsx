@@ -23,6 +23,7 @@ import {
   useFontSize,
 } from "../ui";
 import { Divider } from "../ui/Divider";
+import { AdvancedModeControls } from "../mainInput/AdvancedModeControls";
 
 interface ModelOptionProps {
   option: Option;
@@ -124,6 +125,11 @@ function ModelSelect() {
   const isInEdit = useAppSelector((store) => store.session.isInEdit);
   const config = useAppSelector((state) => state.config.config);
   const isConfigLoading = useAppSelector((state) => state.config.loading);
+  const activeAutoMode = useAppSelector((state) => state.session.autoMode);
+  const activeSwarmMode = useAppSelector(
+    (state) => state.session.useMultipleModels,
+  );
+
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [options, setOptions] = useState<Option[]>([]);
   const [sortedOptions, setSortedOptions] = useState<Option[]>([]);
@@ -252,7 +258,11 @@ function ModelSelect() {
           className="text-description h-[18px] gap-1 border-none"
         >
           <span className="line-clamp-1 break-all hover:brightness-110">
-            {modelSelectTitle(selectedModel) || "Select model"}
+            {activeAutoMode
+              ? "✨ Auto Mode"
+              : activeSwarmMode
+                ? "🤖 Swarm"
+                : modelSelectTitle(selectedModel) || "Select model"}
           </span>
           <ChevronDownIcon
             className="hidden h-2 w-2 flex-shrink-0 hover:brightness-110 min-[200px]:flex"
@@ -276,6 +286,8 @@ function ModelSelect() {
               </Button>
             </div>
           </div>
+
+          <AdvancedModeControls />
 
           <div className="no-scrollbar max-h-[300px] overflow-y-auto">
             {isConfigLoading ? (
